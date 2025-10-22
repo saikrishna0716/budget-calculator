@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Personal Budget Calculator</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <style>
         * {
             margin: 0;
@@ -192,26 +191,6 @@
             gap: 30px;
         }
 
-        .chart-container {
-            background: #f8f9fa;
-            padding: 30px;
-            border-radius: 15px;
-        }
-
-        .chart-container h2 {
-            margin-bottom: 20px;
-            color: #333;
-            font-size: 1.5em;
-            text-align: center;
-        }
-
-        .chart-wrapper {
-            position: relative;
-            height: 350px;
-            margin: 0 auto;
-            max-width: 350px;
-        }
-
         .stats-grid {
             background: #f8f9fa;
             padding: 30px;
@@ -274,12 +253,106 @@
             border-color: #667eea;
         }
 
+        .custom-expense-item {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+
+        .custom-expense-item .input-wrapper {
+            flex: 1;
+        }
+
+        .custom-expense-item input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .custom-expense-item label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .remove-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: background 0.3s;
+            white-space: nowrap;
+        }
+
+        .remove-btn:hover {
+            background: #c82333;
+        }
+
         .category-header {
             font-weight: 700;
             color: #667eea;
             margin-top: 20px;
             margin-bottom: 10px;
             font-size: 1.1em;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .add-category-btn, .add-expense-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: background 0.3s;
+            margin-top: 10px;
+        }
+
+        .add-category-btn:hover, .add-expense-btn:hover {
+            background: #5568d3;
+        }
+
+        .custom-category-form {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .custom-category-form.show {
+            display: block;
+        }
+
+        .custom-category-form input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .custom-category-form button {
+            margin-right: 10px;
+        }
+
+        .cancel-btn {
+            background: #6c757d;
+        }
+
+        .cancel-btn:hover {
+            background: #5a6268;
         }
 
         .result-card {
@@ -405,7 +478,7 @@
         <div class="recommendation-section">
             <h2>💡 Budget Analysis & Recommendations</h2>
             <div class="summary-text" id="summaryText">
-                Analyzing your budget...
+                Enter your income and expenses to see personalized recommendations.
             </div>
             <div class="recommendations-grid" id="recommendationsGrid">
                 <!-- Recommendations will be inserted here dynamically -->
@@ -418,73 +491,79 @@
                 
                 <div class="income-input">
                     <label for="monthlyIncome">Monthly Income (post-tax)</label>
-                    <input type="number" id="monthlyIncome" placeholder="$7,600" value="7600">
+                    <input type="number" id="monthlyIncome" placeholder="Enter your monthly income" value="0">
                 </div>
 
                 <div class="category-header">💳 Debt</div>
                 <div class="expense-item">
                     <label for="educationLoan">Education Loan</label>
-                    <input type="number" id="educationLoan" placeholder="$1,300" value="1300">
+                    <input type="number" id="educationLoan" placeholder="$0" value="0">
                 </div>
                 <div class="expense-item">
-                    <label for="carLoan">Car Loan (optional)</label>
+                    <label for="carLoan">Car Loan</label>
                     <input type="number" id="carLoan" placeholder="$0" value="0">
                 </div>
 
                 <div class="category-header">🏠 Housing</div>
                 <div class="expense-item">
                     <label for="rent">Rent (incl misc)</label>
-                    <input type="number" id="rent" placeholder="$1,500" value="1500">
+                    <input type="number" id="rent" placeholder="$0" value="0">
                 </div>
                 <div class="expense-item">
                     <label for="electricity">Electricity</label>
-                    <input type="number" id="electricity" placeholder="$200" value="200">
+                    <input type="number" id="electricity" placeholder="$0" value="0">
                 </div>
                 <div class="expense-item">
                     <label for="internet">Internet</label>
-                    <input type="number" id="internet" placeholder="$70" value="70">
+                    <input type="number" id="internet" placeholder="$0" value="0">
                 </div>
 
                 <div class="category-header">👤 Personal</div>
                 <div class="expense-item">
                     <label for="groceries">Groceries</label>
-                    <input type="number" id="groceries" placeholder="$500" value="500">
+                    <input type="number" id="groceries" placeholder="$0" value="0">
                 </div>
                 <div class="expense-item">
                     <label for="misc">Miscellaneous</label>
-                    <input type="number" id="misc" placeholder="$500" value="500">
+                    <input type="number" id="misc" placeholder="$0" value="0">
                 </div>
                 <div class="expense-item">
                     <label for="health">Health & Wellness</label>
-                    <input type="number" id="health" placeholder="$300" value="300">
+                    <input type="number" id="health" placeholder="$0" value="0">
+                </div>
+
+                <div id="customCategories"></div>
+
+                <button class="add-category-btn" onclick="showCategoryForm()" style="width: 100%; margin-top: 20px;">
+                    ➕ Add Custom Category
+                </button>
+
+                <div class="custom-category-form" id="categoryForm">
+                    <input type="text" id="newCategoryName" placeholder="Category name (e.g., Entertainment, Transportation)">
+                    <input type="text" id="newCategoryEmoji" placeholder="Emoji (e.g., 🎬, 🚗)" maxlength="2">
+                    <button class="add-category-btn" onclick="addCategory()">Create Category</button>
+                    <button class="add-category-btn cancel-btn" onclick="hideCategoryForm()">Cancel</button>
                 </div>
             </div>
 
             <div class="results-section">
-                <div class="chart-container">
-                    <h2>📊 Expense Distribution</h2>
-                    <div class="chart-wrapper">
-                        <canvas id="expenseChart"></canvas>
-                    </div>
-                </div>
-
                 <div class="stats-grid">
                     <h2>Budget Summary</h2>
 
                     <div class="result-card" id="incomeCard">
                         <h3>Monthly Income (post-tax)</h3>
                         <div class="result-value">
-                            <span class="amount" id="displayIncome">$7,600</span>
+                            <span class="amount" id="displayIncome">$0</span>
                         </div>
                     </div>
 
                     <div class="result-card" id="expensesCard">
                         <h3>Total Expenses</h3>
                         <div class="result-value">
-                            <span class="amount" id="totalExpenses">$4,570</span>
-                            <span class="percentage" id="expensesPercent">60%</span>
+                            <span class="amount" id="totalExpenses">$0</span>
+                            <span class="percentage" id="expensesPercent">0%</span>
                         </div>
-                        <div class="recommended">Recommended: ~80% | Buffer: <span id="expensesBuffer" style="font-weight: 700;">$1,510</span></div>
+                        <div class="recommended">Recommended: ~80% | Buffer: <span id="expensesBuffer" style="font-weight: 700;">$0</span></div>
                         <div class="progress-bar">
                             <div class="progress-fill" id="expensesProgress"></div>
                         </div>
@@ -493,10 +572,10 @@
                     <div class="result-card" id="housingCard">
                         <h3>Housing</h3>
                         <div class="result-value">
-                            <span class="amount" id="totalHousing">$1,770</span>
-                            <span class="percentage" id="housingPercent">23%</span>
+                            <span class="amount" id="totalHousing">$0</span>
+                            <span class="percentage" id="housingPercent">0%</span>
                         </div>
-                        <div class="recommended">Recommended: ~30% | Buffer: <span id="housingBuffer" style="font-weight: 700;">$510</span></div>
+                        <div class="recommended">Recommended: ~30% | Buffer: <span id="housingBuffer" style="font-weight: 700;">$0</span></div>
                         <div class="progress-bar">
                             <div class="progress-fill" id="housingProgress"></div>
                         </div>
@@ -505,10 +584,10 @@
                     <div class="result-card" id="debtCard">
                         <h3>Debt</h3>
                         <div class="result-value">
-                            <span class="amount" id="totalDebt">$1,300</span>
-                            <span class="percentage" id="debtPercent">17%</span>
+                            <span class="amount" id="totalDebt">$0</span>
+                            <span class="percentage" id="debtPercent">0%</span>
                         </div>
-                        <div class="recommended">Recommended: ~25% | Buffer: <span id="debtBuffer" style="font-weight: 700;">$600</span></div>
+                        <div class="recommended">Recommended: ~25% | Buffer: <span id="debtBuffer" style="font-weight: 700;">$0</span></div>
                         <div class="progress-bar">
                             <div class="progress-fill" id="debtProgress"></div>
                         </div>
@@ -517,10 +596,10 @@
                     <div class="result-card" id="savingsCard">
                         <h3>Estimated Savings</h3>
                         <div class="result-value">
-                            <span class="amount" id="totalSavings">$3,030</span>
-                            <span class="percentage" id="savingsPercent">40%</span>
+                            <span class="amount" id="totalSavings">$0</span>
+                            <span class="percentage" id="savingsPercent">0%</span>
                         </div>
-                        <div class="recommended"><span id="savingsLabel">Above target by:</span> <span id="savingsBuffer" style="font-weight: 700;">$1,510</span></div>
+                        <div class="recommended"><span id="savingsLabel">Target:</span> <span id="savingsBuffer" style="font-weight: 700;">20%</span></div>
                         <div class="progress-bar">
                             <div class="progress-fill" id="savingsProgress"></div>
                         </div>
@@ -529,7 +608,7 @@
                     <div class="result-card buffer-card" id="bufferCard">
                         <h3>💡 Buffer (20% Savings Rule)</h3>
                         <div class="result-value">
-                            <span class="amount" id="buffer">$1,510</span>
+                            <span class="amount" id="buffer">$0</span>
                         </div>
                         <p style="font-size: 0.9em; margin-top: 10px;" id="bufferDescription">
                             Amount you can spend before hitting the 20% savings threshold
@@ -541,7 +620,8 @@
     </div>
 
     <script>
-        let expenseChart = null;
+        let expenseCounter = 0;
+        let categoryCounter = 0;
 
         function formatCurrency(amount) {
             return '$' + Math.abs(amount).toLocaleString('en-US', {
@@ -550,86 +630,99 @@
             });
         }
 
-        function updateChart(housing, debt, personal, savings) {
-            const ctx = document.getElementById('expenseChart').getContext('2d');
+        function addExpenseToCategory(categoryId) {
+            const container = document.getElementById(categoryId + 'Expenses');
+            const expenseId = 'expense_' + expenseCounter++;
             
-            if (expenseChart) {
-                expenseChart.destroy();
+            const expenseDiv = document.createElement('div');
+            expenseDiv.className = 'custom-expense-item';
+            expenseDiv.id = expenseId;
+            
+            expenseDiv.innerHTML = `
+                <div class="input-wrapper">
+                    <label>Name</label>
+                    <input type="text" placeholder="Expense name" class="expense-name">
+                </div>
+                <div class="input-wrapper">
+                    <label>Amount</label>
+                    <input type="number" placeholder="$0" class="expense-amount" oninput="calculateBudget()">
+                </div>
+                <button class="remove-btn" onclick="removeExpense('${expenseId}')">✕</button>
+            `;
+            
+            container.appendChild(expenseDiv);
+        }
+
+        function removeExpense(expenseId) {
+            const element = document.getElementById(expenseId);
+            if (element) {
+                element.remove();
+                calculateBudget();
             }
+        }
 
-            const data = {
-                labels: ['Housing', 'Debt', 'Personal', 'Savings'],
-                datasets: [{
-                    data: [housing, debt, personal, savings],
-                    backgroundColor: [
-                        '#4CAF50',  // Green for housing
-                        '#FF9800',  // Orange for debt
-                        '#2196F3',  // Blue for personal
-                        '#9C27B0'   // Purple for savings
-                    ],
-                    borderWidth: 2,
-                    borderColor: '#fff'
-                }]
-            };
+        function showCategoryForm() {
+            document.getElementById('categoryForm').classList.add('show');
+        }
 
-            expenseChart = new Chart(ctx, {
-                type: 'doughnut',
-                data: data,
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: true,
-                    plugins: {
-                        legend: {
-                            position: 'bottom',
-                            labels: {
-                                padding: 20,
-                                font: {
-                                    size: 14
-                                },
-                                generateLabels: function(chart) {
-                                    const data = chart.data;
-                                    if (data.labels.length && data.datasets.length) {
-                                        return data.labels.map((label, i) => {
-                                            const value = data.datasets[0].data[i];
-                                            return {
-                                                text: `${label}: ${formatCurrency(value)}`,
-                                                fillStyle: data.datasets[0].backgroundColor[i],
-                                                hidden: false,
-                                                index: i
-                                            };
-                                        });
-                                    }
-                                    return [];
-                                }
-                            }
-                        },
-                        tooltip: {
-                            callbacks: {
-                                label: function(context) {
-                                    const label = context.label || '';
-                                    const value = context.parsed || 0;
-                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
-                                    const percentage = ((value / total) * 100).toFixed(1);
-                                    return `${label}: ${formatCurrency(value)} (${percentage}%)`;
-                                }
-                            }
-                        }
-                    },
-                    cutout: '65%'
-                }
-            });
+        function hideCategoryForm() {
+            document.getElementById('categoryForm').classList.remove('show');
+            document.getElementById('newCategoryName').value = '';
+            document.getElementById('newCategoryEmoji').value = '';
+        }
+
+        function addCategory() {
+            const name = document.getElementById('newCategoryName').value.trim();
+            const emoji = document.getElementById('newCategoryEmoji').value.trim() || '📝';
+            
+            if (!name) {
+                alert('Please enter a category name');
+                return;
+            }
+            
+            const categoryId = 'custom_' + categoryCounter++;
+            const container = document.getElementById('customCategories');
+            
+            const categoryDiv = document.createElement('div');
+            categoryDiv.id = categoryId;
+            categoryDiv.innerHTML = `
+                <div class="category-header">
+                    ${emoji} ${name}
+                    <div>
+                        <button class="add-expense-btn" onclick="addExpenseToCategory('${categoryId}')">+ Add Expense</button>
+                        <button class="remove-btn" onclick="removeCategory('${categoryId}')" style="margin-left: 5px;">Remove Category</button>
+                    </div>
+                </div>
+                <div id="${categoryId}Expenses"></div>
+            `;
+            
+            container.appendChild(categoryDiv);
+            hideCategoryForm();
+        }
+
+        function removeCategory(categoryId) {
+            const element = document.getElementById(categoryId);
+            if (element && confirm('Remove this entire category and all its expenses?')) {
+                element.remove();
+                calculateBudget();
+            }
         }
 
         function generateRecommendations(income, totalExpenses, totalHousing, totalDebt, totalSavings) {
             const recommendations = [];
             
-            // Calculate percentages
+            if (income === 0) {
+                document.getElementById('summaryText').className = 'summary-text';
+                document.getElementById('summaryText').innerHTML = 'Enter your income and expenses to see personalized recommendations.';
+                document.getElementById('recommendationsGrid').innerHTML = '';
+                return;
+            }
+
             const expensesPercent = income > 0 ? (totalExpenses / income * 100) : 0;
             const housingPercent = income > 0 ? (totalHousing / income * 100) : 0;
             const debtPercent = income > 0 ? (totalDebt / income * 100) : 0;
             const savingsPercent = income > 0 ? (totalSavings / income * 100) : 0;
 
-            // Overall summary
             const summaryText = document.getElementById('summaryText');
             if (totalExpenses > income) {
                 summaryText.className = 'summary-text critical';
@@ -648,7 +741,6 @@
                 summaryText.innerHTML = '<strong>🚨 Critical:</strong> You\'re only saving ' + Math.round(savingsPercent) + '% of your income. This leaves little room for emergencies or future goals.';
             }
 
-            // Housing recommendation
             if (housingPercent <= 30) {
                 recommendations.push({
                     type: 'good',
@@ -672,7 +764,6 @@
                 });
             }
 
-            // Debt recommendation
             if (debtPercent === 0) {
                 recommendations.push({
                     type: 'good',
@@ -703,7 +794,6 @@
                 });
             }
 
-            // Savings recommendation
             if (savingsPercent >= 30) {
                 recommendations.push({
                     type: 'good',
@@ -741,7 +831,6 @@
                 });
             }
 
-            // Total expenses recommendation
             if (expensesPercent <= 70) {
                 recommendations.push({
                     type: 'good',
@@ -772,7 +861,6 @@
                 });
             }
 
-            // Update recommendations grid
             const grid = document.getElementById('recommendationsGrid');
             grid.innerHTML = recommendations.map(rec => `
                 <div class="recommendation-card ${rec.type}">
@@ -782,41 +870,52 @@
             `).join('');
         }
 
+        function getCategoryTotal(categoryId) {
+            const container = document.getElementById(categoryId + 'Expenses');
+            if (!container) return 0;
+            
+            const inputs = container.querySelectorAll('.expense-amount');
+            let total = 0;
+            inputs.forEach(input => {
+                total += parseFloat(input.value) || 0;
+            });
+            return total;
+        }
+
         function calculateBudget() {
-            // Get income
             const income = parseFloat(document.getElementById('monthlyIncome').value) || 0;
 
-            // Get debt expenses
+            // Basic categories with fixed fields
             const educationLoan = parseFloat(document.getElementById('educationLoan').value) || 0;
             const carLoan = parseFloat(document.getElementById('carLoan').value) || 0;
             const totalDebt = educationLoan + carLoan;
 
-            // Get housing expenses
             const rent = parseFloat(document.getElementById('rent').value) || 0;
             const electricity = parseFloat(document.getElementById('electricity').value) || 0;
             const internet = parseFloat(document.getElementById('internet').value) || 0;
             const totalHousing = rent + electricity + internet;
 
-            // Get personal expenses
             const groceries = parseFloat(document.getElementById('groceries').value) || 0;
             const misc = parseFloat(document.getElementById('misc').value) || 0;
             const health = parseFloat(document.getElementById('health').value) || 0;
             const totalPersonal = groceries + misc + health;
+            
+            // Calculate custom categories total
+            let customTotal = 0;
+            const customCategories = document.getElementById('customCategories').children;
+            for (let category of customCategories) {
+                const categoryId = category.id;
+                customTotal += getCategoryTotal(categoryId);
+            }
 
-            // Calculate totals
-            const totalExpenses = totalDebt + totalHousing + totalPersonal;
+            const totalExpenses = totalDebt + totalHousing + totalPersonal + customTotal;
             const totalSavings = income - totalExpenses;
 
-            // Update chart
-            updateChart(totalHousing, totalDebt, totalPersonal, Math.max(0, totalSavings));
-
-            // Calculate percentages
             const expensesPercent = income > 0 ? (totalExpenses / income * 100) : 0;
             const housingPercent = income > 0 ? (totalHousing / income * 100) : 0;
             const debtPercent = income > 0 ? (totalDebt / income * 100) : 0;
             const savingsPercent = income > 0 ? (totalSavings / income * 100) : 0;
 
-            // Calculate buffers based on recommended percentages
             const recommendedExpenses = income * 0.80;
             const recommendedHousing = income * 0.30;
             const recommendedDebt = income * 0.25;
@@ -828,24 +927,22 @@
             const savingsBuffer = totalSavings - recommendedSavings;
             const buffer = savingsBuffer;
 
-            // Check for warnings
             const alertBanner = document.getElementById('alertBanner');
             const alertMessage = document.getElementById('alertMessage');
             
-            if (totalExpenses > income) {
+            if (income > 0 && totalExpenses > income) {
                 alertBanner.classList.add('show');
                 alertMessage.textContent = `Your expenses (${formatCurrency(totalExpenses)}) exceed your income (${formatCurrency(income)}) by ${formatCurrency(totalExpenses - income)}. You're spending more than you earn!`;
-            } else if (totalSavings < 0) {
+            } else if (income > 0 && totalSavings < 0) {
                 alertBanner.classList.add('show');
                 alertMessage.textContent = `You have negative savings of -${formatCurrency(totalSavings)}. Reduce your expenses immediately!`;
-            } else if (savingsPercent < 10) {
+            } else if (income > 0 && savingsPercent < 10) {
                 alertBanner.classList.add('show');
                 alertMessage.textContent = `Your savings rate is very low (${Math.round(savingsPercent)}%). Try to save at least 20% of your income.`;
             } else {
                 alertBanner.classList.remove('show');
             }
 
-            // Update display
             document.getElementById('displayIncome').textContent = formatCurrency(income);
             document.getElementById('totalExpenses').textContent = formatCurrency(totalExpenses);
             document.getElementById('expensesPercent').textContent = Math.round(expensesPercent) + '%';
@@ -857,7 +954,6 @@
             document.getElementById('savingsPercent').textContent = Math.round(savingsPercent) + '%';
             document.getElementById('buffer').textContent = (buffer < 0 ? '-' : '') + formatCurrency(buffer);
             
-            // Update buffer displays with color coding
             const expensesBufferEl = document.getElementById('expensesBuffer');
             const housingBufferEl = document.getElementById('housingBuffer');
             const debtBufferEl = document.getElementById('debtBuffer');
@@ -882,19 +978,16 @@
             }
             savingsBufferEl.textContent = formatCurrency(Math.abs(savingsBuffer));
 
-            // Apply warning styles to cards
             const expensesCard = document.getElementById('expensesCard');
             const housingCard = document.getElementById('housingCard');
             const debtCard = document.getElementById('debtCard');
             const savingsCard = document.getElementById('savingsCard');
             const bufferCard = document.getElementById('bufferCard');
 
-            // Reset all cards
             [expensesCard, housingCard, debtCard, savingsCard].forEach(card => {
                 card.classList.remove('warning-card');
             });
 
-            // Apply warning class if over budget
             if (totalExpenses > income || expensesBuffer < 0) {
                 expensesCard.classList.add('warning-card');
             }
@@ -908,7 +1001,6 @@
                 savingsCard.classList.add('warning-card');
             }
 
-            // Update buffer card message
             const bufferDesc = document.getElementById('bufferDescription');
             if (buffer < 0) {
                 bufferCard.classList.add('warning-card');
@@ -920,7 +1012,6 @@
                 bufferDesc.textContent = 'Amount you can spend before hitting the 20% savings threshold';
             }
 
-            // Update progress bars with warning colors
             document.getElementById('expensesProgress').style.width = Math.min(expensesPercent, 100) + '%';
             document.getElementById('expensesProgress').className = expensesPercent > 80 ? 'progress-fill warning' : 'progress-fill';
             
@@ -933,17 +1024,16 @@
             document.getElementById('savingsProgress').style.width = Math.min(Math.abs(savingsPercent), 100) + '%';
             document.getElementById('savingsProgress').className = savingsPercent < 20 ? 'progress-fill warning' : 'progress-fill';
             
-            // Generate recommendations
             generateRecommendations(income, totalExpenses, totalHousing, totalDebt, totalSavings);
         }
 
-        // Add event listeners to all inputs
-        const inputs = document.querySelectorAll('input[type="number"]');
-        inputs.forEach(input => {
+        // Add event listeners to basic category inputs
+        const basicInputs = document.querySelectorAll('#monthlyIncome, #educationLoan, #carLoan, #rent, #electricity, #internet, #groceries, #misc, #health');
+        basicInputs.forEach(input => {
             input.addEventListener('input', calculateBudget);
         });
 
-        // Calculate on page load
+        // Initial calculation
         calculateBudget();
     </script>
 </body>
