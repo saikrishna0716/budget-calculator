@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Budget Calculator</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .alert-banner {
+            background: #dc3545;
+            color: white;
+            padding: 20px 30px;
+            text-align: center;
+            font-weight: 600;
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+
+        .alert-banner.show {
+            display: block;
+        }
+
+        .alert-banner strong {
+            font-size: 1.2em;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .recommendation-section {
+            background: #f8f9fa;
+            padding: 30px;
+            margin: 30px 40px;
+            border-radius: 15px;
+            border-left: 5px solid #667eea;
+        }
+
+        .recommendation-section h2 {
+            color: #333;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .recommendations-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .recommendation-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .recommendation-card.good {
+            border-left: 4px solid #28a745;
+        }
+
+        .recommendation-card.warning {
+            border-left: 4px solid #ffc107;
+        }
+
+        .recommendation-card.danger {
+            border-left: 4px solid #dc3545;
+        }
+
+        .recommendation-card h3 {
+            font-size: 1.1em;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .recommendation-card.good h3 {
+            color: #28a745;
+        }
+
+        .recommendation-card.warning h3 {
+            color: #d39e00;
+        }
+
+        .recommendation-card.danger h3 {
+            color: #dc3545;
+        }
+
+        .recommendation-card p {
+            color: #555;
+            line-height: 1.6;
+            font-size: 0.95em;
+        }
+
+        .summary-text {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 1.05em;
+            color: #333;
+        }
+
+        .summary-text.excellent {
+            border-left: 4px solid #28a745;
+            background: #d4edda;
+        }
+
+        .summary-text.good {
+            border-left: 4px solid #17a2b8;
+            background: #d1ecf1;
+        }
+
+        .summary-text.needs-work {
+            border-left: 4px solid #ffc107;
+            background: #fff3cd;
+        }
+
+        .summary-text.critical {
+            border-left: 4px solid #dc3545;
+            background: #f8d7da;
+        }
+
+        @media (max-width: 768px) {
+            .recommendations-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 30px;
+            padding: 40px;
+        }
+
+        .input-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+        }
+
+        .results-section {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .chart-container {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+        }
+
+        .chart-container h2 {
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 1.5em;
+            text-align: center;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 350px;
+            margin: 0 auto;
+            max-width: 350px;
+        }
+
+        .stats-grid {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+        }
+
+        .input-section h2, .stats-grid h2 {
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 1.5em;
+        }
+
+        .income-input {
+            margin-bottom: 30px;
+        }
+
+        .income-input label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .income-input input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1.1em;
+            transition: border-color 0.3s;
+        }
+
+        .income-input input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .expense-item {
+            margin-bottom: 20px;
+        }
+
+        .expense-item label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .expense-item input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .expense-item input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .category-header {
+            font-weight: 700;
+            color: #667eea;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .result-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+
+        .result-card h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .result-value {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .result-value .amount {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .result-value .percentage {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #764ba2;
+        }
+
+        .recommended {
+            font-size: 0.9em;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        .buffer-card {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+        }
+
+        .buffer-card h3 {
+            color: #856404;
+        }
+
+        .buffer-card .amount {
+            color: #856404;
+        }
+
+        .warning-card {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+            animation: pulse 0.5s ease;
+        }
+
+        .warning-card h3 {
+            color: #721c24;
+        }
+
+        .warning-card .amount {
+            color: #dc3545;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.02);
+            }
+        }
+
+        .negative-value {
+            color: #dc3545 !important;
+        }
+
+        .positive-value {
+            color: #28a745 !important;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 10px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.5s ease;
+        }
+
+        .progress-fill.warning {
+            background: linear-gradient(90deg, #dc3545 0%, #c82333 100%);
+        }
+
+        @media (max-width: 1024px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 Personal Budget Calculator</h1>
+            <p>Track your expenses and stay on top of your finances</p>
+        </div>
+
+        <div class="alert-banner" id="alertBanner">
+            <strong>⚠️ Warning:</strong> <span id="alertMessage"></span>
+        </div>
+
+        <div class="recommendation-section">
+            <h2>💡 Budget Analysis & Recommendations</h2>
+            <div class="summary-text" id="summaryText">
+                Analyzing your budget...
+            </div>
+            <div class="recommendations-grid" id="recommendationsGrid">
+                <!-- Recommendations will be inserted here dynamically -->
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="input-section">
+                <h2>Monthly Income & Expenses</h2>
+                
+                <div class="income-input">
+                    <label for="monthlyIncome">Monthly Income (post-tax)</label>
+                    <input type="number" id="monthlyIncome" placeholder="$7,600" value="7600">
+                </div>
+
+                <div class="category-header">💳 Debt</div>
+                <div class="expense-item">
+                    <label for="educationLoan">Education Loan</label>
+                    <input type="number" id="educationLoan" placeholder="$1,300" value="1300">
+                </div>
+                <div class="expense-item">
+                    <label for="carLoan">Car Loan (optional)</label>
+                    <input type="number" id="carLoan" placeholder="$0" value="0">
+                </div>
+
+                <div class="category-header">🏠 Housing</div>
+                <div class="expense-item">
+                    <label for="rent">Rent (incl misc)</label>
+                    <input type="number" id="rent" placeholder="$1,500" value="1500">
+                </div>
+                <div class="expense-item">
+                    <label for="electricity">Electricity</label>
+                    <input type="number" id="electricity" placeholder="$200" value="200">
+                </div>
+                <div class="expense-item">
+                    <label for="internet">Internet</label>
+                    <input type="number" id="internet" placeholder="$70" value="70">
+                </div>
+
+                <div class="category-header">👤 Personal</div>
+                <div class="expense-item">
+                    <label for="groceries">Groceries</label>
+                    <input type="number" id="groceries" placeholder="$500" value="500">
+                </div>
+                <div class="expense-item">
+                    <label for="misc">Miscellaneous</label>
+                    <input type="number" id="misc" placeholder="$500" value="500">
+                </div>
+                <div class="expense-item">
+                    <label for="health">Health & Wellness</label>
+                    <input type="number" id="health" placeholder="$300" value="300">
+                </div>
+            </div>
+
+            <div class="results-section">
+                <div class="chart-container">
+                    <h2>📊 Expense Distribution</h2>
+                    <div class="chart-wrapper">
+                        <canvas id="expenseChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <h2>Budget Summary</h2>
+
+                    <div class="result-card" id="incomeCard">
+                        <h3>Monthly Income (post-tax)</h3>
+                        <div class="result-value">
+                            <span class="amount" id="displayIncome">$7,600</span>
+                        </div>
+                    </div>
+
+                    <div class="result-card" id="expensesCard">
+                        <h3>Total Expenses</h3>
+                        <div class="result-value">
+                            <span class="amount" id="totalExpenses">$4,570</span>
+                            <span class="percentage" id="expensesPercent">60%</span>
+                        </div>
+                        <div class="recommended">Recommended: ~80% | Buffer: <span id="expensesBuffer" style="font-weight: 700;">$1,510</span></div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="expensesProgress"></div>
+                        </div>
+                    </div>
+
+                    <div class="result-card" id="housingCard">
+                        <h3>Housing</h3>
+                        <div class="result-value">
+                            <span class="amount" id="totalHousing">$1,770</span>
+                            <span class="percentage" id="housingPercent">23%</span>
+                        </div>
+                        <div class="recommended">Recommended: ~30% | Buffer: <span id="housingBuffer" style="font-weight: 700;">$510</span></div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="housingProgress"></div>
+                        </div>
+                    </div>
+
+                    <div class="result-card" id="debtCard">
+                        <h3>Debt</h3>
+                        <div class="result-value">
+                            <span class="amount" id="totalDebt">$1,300</span>
+                            <span class="percentage" id="debtPercent">17%</span>
+                        </div>
+                        <div class="recommended">Recommended: ~25% | Buffer: <span id="debtBuffer" style="font-weight: 700;">$600</span></div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="debtProgress"></div>
+                        </div>
+                    </div>
+
+                    <div class="result-card" id="savingsCard">
+                        <h3>Estimated Savings</h3>
+                        <div class="result-value">
+                            <span class="amount" id="totalSavings">$3,030</span>
+                            <span class="percentage" id="savingsPercent">40%</span>
+                        </div>
+                        <div class="recommended"><span id="savingsLabel">Above target by:</span> <span id="savingsBuffer" style="font-weight: 700;">$1,510</span></div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="savingsProgress"></div>
+                        </div>
+                    </div>
+
+                    <div class="result-card buffer-card" id="bufferCard">
+                        <h3>💡 Buffer (20% Savings Rule)</h3>
+                        <div class="result-value">
+                            <span class="amount" id="buffer">$1,510</span>
+                        </div>
+                        <p style="font-size: 0.9em; margin-top: 10px;" id="bufferDescription">
+                            Amount you can spend before hitting the 20% savings threshold
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let expenseChart = null;
+
+        function formatCurrency(amount) {
+            return '$' + Math.abs(amount).toLocaleString('en-US', {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            });
+        }
+
+        function updateChart(housing, debt, personal, savings) {
+            const ctx = document.getElementById('expenseChart').getContext('2d');
+            
+            if (expenseChart) {
+                expenseChart.destroy();
+            }
+
+            const data = {
+                labels: ['Housing', 'Debt', 'Personal', 'Savings'],
+                datasets: [{
+                    data: [housing, debt, personal, savings],
+                    backgroundColor: [
+                        '#4CAF50',  // Green for housing
+                        '#FF9800',  // Orange for debt
+                        '#2196F3',  // Blue for personal
+                        '#9C27B0'   // Purple for savings
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            };
+
+            expenseChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: data,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                font: {
+                                    size: 14
+                                },
+                                generateLabels: function(chart) {
+                                    const data = chart.data;
+                                    if (data.labels.length && data.datasets.length) {
+                                        return data.labels.map((label, i) => {
+                                            const value = data.datasets[0].data[i];
+                                            return {
+                                                text: `${label}: ${formatCurrency(value)}`,
+                                                fillStyle: data.datasets[0].backgroundColor[i],
+                                                hidden: false,
+                                                index: i
+                                            };
+                                        });
+                                    }
+                                    return [];
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.parsed || 0;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = ((value / total) * 100).toFixed(1);
+                                    return `${label}: ${formatCurrency(value)} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    },
+                    cutout: '65%'
+                }
+            });
+        }
+
+        function generateRecommendations(income, totalExpenses, totalHousing, totalDebt, totalSavings) {
+            const recommendations = [];
+            
+            // Calculate percentages
+            const expensesPercent = income > 0 ? (totalExpenses / income * 100) : 0;
+            const housingPercent = income > 0 ? (totalHousing / income * 100) : 0;
+            const debtPercent = income > 0 ? (totalDebt / income * 100) : 0;
+            const savingsPercent = income > 0 ? (totalSavings / income * 100) : 0;
+
+            // Overall summary
+            const summaryText = document.getElementById('summaryText');
+            if (totalExpenses > income) {
+                summaryText.className = 'summary-text critical';
+                summaryText.innerHTML = '<strong>⚠️ Critical:</strong> Your expenses exceed your income. You need to make immediate changes to avoid going into debt.';
+            } else if (savingsPercent >= 30) {
+                summaryText.className = 'summary-text excellent';
+                summaryText.innerHTML = '<strong>🌟 Excellent:</strong> You\'re saving ' + Math.round(savingsPercent) + '% of your income! You\'re in great financial shape and building wealth effectively.';
+            } else if (savingsPercent >= 20) {
+                summaryText.className = 'summary-text good';
+                summaryText.innerHTML = '<strong>✅ Good:</strong> You\'re meeting the recommended 20% savings rate. Your budget is balanced and sustainable.';
+            } else if (savingsPercent >= 10) {
+                summaryText.className = 'summary-text needs-work';
+                summaryText.innerHTML = '<strong>📊 Needs Improvement:</strong> You\'re saving ' + Math.round(savingsPercent) + '%, which is below the 20% recommendation. Try to cut expenses or increase income.';
+            } else {
+                summaryText.className = 'summary-text critical';
+                summaryText.innerHTML = '<strong>🚨 Critical:</strong> You\'re only saving ' + Math.round(savingsPercent) + '% of your income. This leaves little room for emergencies or future goals.';
+            }
+
+            // Housing recommendation
+            if (housingPercent <= 30) {
+                recommendations.push({
+                    type: 'good',
+                    icon: '✅',
+                    title: 'Housing: On Track',
+                    message: `Your housing costs (${Math.round(housingPercent)}%) are within the recommended 30% limit. Great job keeping this under control!`
+                });
+            } else if (housingPercent <= 35) {
+                recommendations.push({
+                    type: 'warning',
+                    icon: '⚠️',
+                    title: 'Housing: Slightly High',
+                    message: `Your housing costs (${Math.round(housingPercent)}%) exceed the 30% recommendation. Consider ways to reduce utilities or find more affordable housing.`
+                });
+            } else {
+                recommendations.push({
+                    type: 'danger',
+                    icon: '🚨',
+                    title: 'Housing: Too High',
+                    message: `Your housing costs (${Math.round(housingPercent)}%) are significantly above the 30% limit. This is limiting your ability to save. Consider relocating or getting a roommate.`
+                });
+            }
+
+            // Debt recommendation
+            if (debtPercent === 0) {
+                recommendations.push({
+                    type: 'good',
+                    icon: '🎉',
+                    title: 'Debt: Debt-Free!',
+                    message: `You have no debt payments! This is excellent and gives you maximum financial flexibility.`
+                });
+            } else if (debtPercent <= 25) {
+                recommendations.push({
+                    type: 'good',
+                    icon: '✅',
+                    title: 'Debt: Manageable',
+                    message: `Your debt payments (${Math.round(debtPercent)}%) are within the 25% recommendation. Keep up the good work paying these down!`
+                });
+            } else if (debtPercent <= 30) {
+                recommendations.push({
+                    type: 'warning',
+                    icon: '⚠️',
+                    title: 'Debt: Slightly High',
+                    message: `Your debt payments (${Math.round(debtPercent)}%) exceed the 25% recommendation. Focus on paying these down faster if possible.`
+                });
+            } else {
+                recommendations.push({
+                    type: 'danger',
+                    icon: '🚨',
+                    title: 'Debt: Too High',
+                    message: `Your debt payments (${Math.round(debtPercent)}%) are significantly above 25%. This is straining your budget. Consider debt consolidation or refinancing.`
+                });
+            }
+
+            // Savings recommendation
+            if (savingsPercent >= 30) {
+                recommendations.push({
+                    type: 'good',
+                    icon: '🌟',
+                    title: 'Savings: Exceptional',
+                    message: `You're saving ${Math.round(savingsPercent)}% - that's amazing! You're building wealth and securing your financial future.`
+                });
+            } else if (savingsPercent >= 20) {
+                recommendations.push({
+                    type: 'good',
+                    icon: '✅',
+                    title: 'Savings: On Target',
+                    message: `You're saving ${Math.round(savingsPercent)}%, which meets the 20% recommendation. Keep this up for long-term financial security!`
+                });
+            } else if (savingsPercent >= 10) {
+                recommendations.push({
+                    type: 'warning',
+                    icon: '📊',
+                    title: 'Savings: Below Target',
+                    message: `You're saving ${Math.round(savingsPercent)}%, below the 20% goal. Try to cut ${formatCurrency((0.20 * income) - totalSavings)} from expenses to reach your target.`
+                });
+            } else if (savingsPercent > 0) {
+                recommendations.push({
+                    type: 'danger',
+                    icon: '🚨',
+                    title: 'Savings: Critical Low',
+                    message: `Only saving ${Math.round(savingsPercent)}% leaves you vulnerable. Build an emergency fund and reduce expenses immediately.`
+                });
+            } else {
+                recommendations.push({
+                    type: 'danger',
+                    icon: '⛔',
+                    title: 'Savings: Negative',
+                    message: `You're not saving anything. You need to either increase income or significantly cut expenses to avoid accumulating debt.`
+                });
+            }
+
+            // Total expenses recommendation
+            if (expensesPercent <= 70) {
+                recommendations.push({
+                    type: 'good',
+                    icon: '💪',
+                    title: 'Total Expenses: Excellent',
+                    message: `Your total expenses (${Math.round(expensesPercent)}%) leave plenty of room for savings. You have great spending discipline!`
+                });
+            } else if (expensesPercent <= 80) {
+                recommendations.push({
+                    type: 'good',
+                    icon: '✅',
+                    title: 'Total Expenses: Well-Managed',
+                    message: `Your expenses (${Math.round(expensesPercent)}%) are within the 80% guideline. This is a balanced approach to budgeting.`
+                });
+            } else if (expensesPercent <= 90) {
+                recommendations.push({
+                    type: 'warning',
+                    icon: '⚠️',
+                    title: 'Total Expenses: High',
+                    message: `Your expenses (${Math.round(expensesPercent)}%) leave little room for savings. Look for areas to cut back on non-essentials.`
+                });
+            } else {
+                recommendations.push({
+                    type: 'danger',
+                    icon: '🚨',
+                    title: 'Total Expenses: Too High',
+                    message: `Your expenses (${Math.round(expensesPercent)}%) are unsustainable. You need to make significant budget cuts or find ways to increase income.`
+                });
+            }
+
+            // Update recommendations grid
+            const grid = document.getElementById('recommendationsGrid');
+            grid.innerHTML = recommendations.map(rec => `
+                <div class="recommendation-card ${rec.type}">
+                    <h3>${rec.icon} ${rec.title}</h3>
+                    <p>${rec.message}</p>
+                </div>
+            `).join('');
+        }
+
+        function calculateBudget() {
+            // Get income
+            const income = parseFloat(document.getElementById('monthlyIncome').value) || 0;
+
+            // Get debt expenses
+            const educationLoan = parseFloat(document.getElementById('educationLoan').value) || 0;
+            const carLoan = parseFloat(document.getElementById('carLoan').value) || 0;
+            const totalDebt = educationLoan + carLoan;
+
+            // Get housing expenses
+            const rent = parseFloat(document.getElementById('rent').value) || 0;
+            const electricity = parseFloat(document.getElementById('electricity').value) || 0;
+            const internet = parseFloat(document.getElementById('internet').value) || 0;
+            const totalHousing = rent + electricity + internet;
+
+            // Get personal expenses
+            const groceries = parseFloat(document.getElementById('groceries').value) || 0;
+            const misc = parseFloat(document.getElementById('misc').value) || 0;
+            const health = parseFloat(document.getElementById('health').value) || 0;
+            const totalPersonal = groceries + misc + health;
+
+            // Calculate totals
+            const totalExpenses = totalDebt + totalHousing + totalPersonal;
+            const totalSavings = income - totalExpenses;
+
+            // Update chart
+            updateChart(totalHousing, totalDebt, totalPersonal, Math.max(0, totalSavings));
+
+            // Calculate percentages
+            const expensesPercent = income > 0 ? (totalExpenses / income * 100) : 0;
+            const housingPercent = income > 0 ? (totalHousing / income * 100) : 0;
+            const debtPercent = income > 0 ? (totalDebt / income * 100) : 0;
+            const savingsPercent = income > 0 ? (totalSavings / income * 100) : 0;
+
+            // Calculate buffers based on recommended percentages
+            const recommendedExpenses = income * 0.80;
+            const recommendedHousing = income * 0.30;
+            const recommendedDebt = income * 0.25;
+            const recommendedSavings = income * 0.20;
+            
+            const expensesBuffer = recommendedExpenses - totalExpenses;
+            const housingBuffer = recommendedHousing - totalHousing;
+            const debtBuffer = recommendedDebt - totalDebt;
+            const savingsBuffer = totalSavings - recommendedSavings;
+            const buffer = savingsBuffer;
+
+            // Check for warnings
+            const alertBanner = document.getElementById('alertBanner');
+            const alertMessage = document.getElementById('alertMessage');
+            
+            if (totalExpenses > income) {
+                alertBanner.classList.add('show');
+                alertMessage.textContent = `Your expenses (${formatCurrency(totalExpenses)}) exceed your income (${formatCurrency(income)}) by ${formatCurrency(totalExpenses - income)}. You're spending more than you earn!`;
+            } else if (totalSavings < 0) {
+                alertBanner.classList.add('show');
+                alertMessage.textContent = `You have negative savings of -${formatCurrency(totalSavings)}. Reduce your expenses immediately!`;
+            } else if (savingsPercent < 10) {
+                alertBanner.classList.add('show');
+                alertMessage.textContent = `Your savings rate is very low (${Math.round(savingsPercent)}%). Try to save at least 20% of your income.`;
+            } else {
+                alertBanner.classList.remove('show');
+            }
+
+            // Update display
+            document.getElementById('displayIncome').textContent = formatCurrency(income);
+            document.getElementById('totalExpenses').textContent = formatCurrency(totalExpenses);
+            document.getElementById('expensesPercent').textContent = Math.round(expensesPercent) + '%';
+            document.getElementById('totalHousing').textContent = formatCurrency(totalHousing);
+            document.getElementById('housingPercent').textContent = Math.round(housingPercent) + '%';
+            document.getElementById('totalDebt').textContent = formatCurrency(totalDebt);
+            document.getElementById('debtPercent').textContent = Math.round(debtPercent) + '%';
+            document.getElementById('totalSavings').textContent = (totalSavings < 0 ? '-' : '') + formatCurrency(totalSavings);
+            document.getElementById('savingsPercent').textContent = Math.round(savingsPercent) + '%';
+            document.getElementById('buffer').textContent = (buffer < 0 ? '-' : '') + formatCurrency(buffer);
+            
+            // Update buffer displays with color coding
+            const expensesBufferEl = document.getElementById('expensesBuffer');
+            const housingBufferEl = document.getElementById('housingBuffer');
+            const debtBufferEl = document.getElementById('debtBuffer');
+            const savingsBufferEl = document.getElementById('savingsBuffer');
+            const savingsLabel = document.getElementById('savingsLabel');
+            
+            expensesBufferEl.textContent = (expensesBuffer < 0 ? '-' : '') + formatCurrency(expensesBuffer);
+            expensesBufferEl.className = expensesBuffer < 0 ? 'negative-value' : 'positive-value';
+            
+            housingBufferEl.textContent = (housingBuffer < 0 ? '-' : '') + formatCurrency(housingBuffer);
+            housingBufferEl.className = housingBuffer < 0 ? 'negative-value' : 'positive-value';
+            
+            debtBufferEl.textContent = (debtBuffer < 0 ? '-' : '') + formatCurrency(debtBuffer);
+            debtBufferEl.className = debtBuffer < 0 ? 'negative-value' : 'positive-value';
+            
+            if (savingsBuffer >= 0) {
+                savingsLabel.textContent = 'Above target by:';
+                savingsBufferEl.className = 'positive-value';
+            } else {
+                savingsLabel.textContent = 'Below target by:';
+                savingsBufferEl.className = 'negative-value';
+            }
+            savingsBufferEl.textContent = formatCurrency(Math.abs(savingsBuffer));
+
+            // Apply warning styles to cards
+            const expensesCard = document.getElementById('expensesCard');
+            const housingCard = document.getElementById('housingCard');
+            const debtCard = document.getElementById('debtCard');
+            const savingsCard = document.getElementById('savingsCard');
+            const bufferCard = document.getElementById('bufferCard');
+
+            // Reset all cards
+            [expensesCard, housingCard, debtCard, savingsCard].forEach(card => {
+                card.classList.remove('warning-card');
+            });
+
+            // Apply warning class if over budget
+            if (totalExpenses > income || expensesBuffer < 0) {
+                expensesCard.classList.add('warning-card');
+            }
+            if (housingBuffer < 0) {
+                housingCard.classList.add('warning-card');
+            }
+            if (debtBuffer < 0) {
+                debtCard.classList.add('warning-card');
+            }
+            if (totalSavings < 0 || savingsBuffer < 0) {
+                savingsCard.classList.add('warning-card');
+            }
+
+            // Update buffer card message
+            const bufferDesc = document.getElementById('bufferDescription');
+            if (buffer < 0) {
+                bufferCard.classList.add('warning-card');
+                bufferCard.classList.remove('buffer-card');
+                bufferDesc.textContent = 'You need to reduce expenses or increase income to reach the 20% savings goal';
+            } else {
+                bufferCard.classList.remove('warning-card');
+                bufferCard.classList.add('buffer-card');
+                bufferDesc.textContent = 'Amount you can spend before hitting the 20% savings threshold';
+            }
+
+            // Update progress bars with warning colors
+            document.getElementById('expensesProgress').style.width = Math.min(expensesPercent, 100) + '%';
+            document.getElementById('expensesProgress').className = expensesPercent > 80 ? 'progress-fill warning' : 'progress-fill';
+            
+            document.getElementById('housingProgress').style.width = Math.min(housingPercent, 100) + '%';
+            document.getElementById('housingProgress').className = housingPercent > 30 ? 'progress-fill warning' : 'progress-fill';
+            
+            document.getElementById('debtProgress').style.width = Math.min(debtPercent, 100) + '%';
+            document.getElementById('debtProgress').className = debtPercent > 25 ? 'progress-fill warning' : 'progress-fill';
+            
+            document.getElementById('savingsProgress').style.width = Math.min(Math.abs(savingsPercent), 100) + '%';
+            document.getElementById('savingsProgress').className = savingsPercent < 20 ? 'progress-fill warning' : 'progress-fill';
+            
+            // Generate recommendations
+            generateRecommendations(income, totalExpenses, totalHousing, totalDebt, totalSavings);
+        }
+
+        // Add event listeners to all inputs
+        const inputs = document.querySelectorAll('input[type="number"]');
+        inputs.forEach(input => {
+            input.addEventListener('input', calculateBudget);
+        });
+
+        // Calculate on page load
+        calculateBudget();
+    </script>
+</body>
+</html>
